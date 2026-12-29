@@ -1,12 +1,63 @@
 <!DOCTYPE html>
-     <html><head><title>BiBot OAuth</title></head>
-     <body style="font-family:monospace;padding:24px">
-     <h2>Authorization Code:</h2>
-     <pre id="code" style="background:#eee;padding:12px;font-size:14px"></pre>
-     <h2>State:</h2>
-     <pre id="state" style="background:#eee;padding:12px;font-size:14px"></pre>
-     <script>
-       const p = new URLSearchParams(location.search);
-       document.getElementById('code').textContent = p.get('code') || '(no code)';
-       document.getElementById('state').textContent = p.get('state') || '(no state)';
-     </script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-zytx75CHia3+JGlOPUgygzcB6cXOdLqvo7n0+M7lAQ4='">
+    <title>BiBot OAuth</title>
+    <style>
+      body {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        padding: 24px;
+        max-width: 720px;
+        margin: 0 auto;
+        color: #111;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 20px 0 8px;
+      }
+      pre {
+        background: #f3f4f6;
+        padding: 12px;
+        font-size: 14px;
+        border-radius: 6px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #error {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <section id="error-section" hidden>
+      <h2>OAuth Error:</h2>
+      <pre id="error"></pre>
+    </section>
+    <h2>Authorization Code:</h2>
+    <pre id="code"></pre>
+    <h2>State:</h2>
+    <pre id="state"></pre>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const code = params.get("code");
+      const state = params.get("state");
+      const error = params.get("error");
+      const errorDesc = params.get("error_description");
+
+      if (error || errorDesc) {
+        document.getElementById("error-section").hidden = false;
+        document.getElementById("error").textContent = [error, errorDesc].filter(Boolean).join(": ");
+      }
+      document.getElementById("code").textContent = code || "(no code)";
+      document.getElementById("state").textContent = state || "(no state)";
+
+      if (location.search) {
+        history.replaceState(null, "", location.pathname);
+      }
+    </script>
+  </body>
+</html>
